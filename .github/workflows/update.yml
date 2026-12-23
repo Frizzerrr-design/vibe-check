@@ -1,28 +1,69 @@
 name: Auto-Update Weekly Chaos
-
 on:
+  push:
+    branches: [main]
+    paths: [index.html, weekly.json, update_chaos.py, .github/workflows/update.yml]
   schedule:
-    - cron: "30 3 * * 1" # Every Monday at 9:00 AM IST
-  workflow_dispatch: # Lets you click "Run workflow" manually anytime
+    - cron: "30 3 * * 1"
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+concurrency:
+  group: vibe-check-publish
+  cancel-in-progress: false
 
 jobs:
-  update:
+  build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - name: Fetch updated questions
+        if: github.event_name != 'push'
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
-      - run: pip install google-genai
-      - env:
+      - name: Install Gemini SDK
+        if: github.event_name != 'push'
+        run: pip install google-genai
+      - name: Generate fresh questions
+        if: github.event_name != 'push'
+        env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python update_chaos.py
-      - run: |
+      - name: Commit fresh weekly pack
+        if: github.event_name != 'push'
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add weekly.json
-          git commit -m "chore: auto-update weekly chaos" || exit 0
-          git push
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: refresh Weekly Chaos"
+            git push
+          fi
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Prepare static site
+        run: |
+          mkdir -p _site
+          cp index.html weekly.json _site/
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
