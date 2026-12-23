@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VIBE CHECK // Unpopular Opinion</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Space Grotesk (Display) & Inter (Body) & JetBrains Mono (Receipt) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind Custom Config -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            neon: {
+              pink: '#ff2e93',
+              purple: '#9d4edd',
+              cyan: '#00f5d4',
+              lime: '#ccff00',
+              yellow: '#fee440',
+              dark: '#09090b',
+              card: 'rgba(24, 24, 27, 0.72)'
+            }
+          },
+          animation: {
+            'pulse-glow': 'pulseGlow 3s ease-in-out infinite',
+            'float': 'float 6s ease-in-out infinite',
+            'pop-in': 'popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
+            'shake': 'shake 0.45s cubic-bezier(.36,.07,.19,.97) both',
+            'slide-up': 'slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+          },
+          keyframes: {
+            pulseGlow: {
+              '0%, 100%': { opacity: 0.55, transform: 'scale(1)' },
+              '50%': { opacity: 0.85, transform: 'scale(1.06)' },
+            },
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-10px)' },
+            },
+            popIn: {
+              '0%': { opacity: 0, transform: 'scale(0.88) translateY(12px)' },
+              '100%': { opacity: 1, transform: 'scale(1) translateY(0)' },
+            },
+            shake: {
+              '10%, 90%': { transform: 'translate3d(-2px, 0, 0)' },
+              '20%, 80%': { transform: 'translate3d(4px, 0, 0)' },
+              '30%, 50%, 70%': { transform: 'translate3d(-6px, 0, 0)' },
+              '40%, 60%': { transform: 'translate3d(6px, 0, 0)' },
+            },
+            slideUp: {
+              '0%': { opacity: 0, transform: 'translateY(24px)' },
+              '100%': { opacity: 1, transform: 'translateY(0)' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base dark background with subtle noise grid */
+    body {
+      background-color: #070709;
+      color: #f4f4f5;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .bg-grid {
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* Glassmorphism utility */
+    .glass {
+      background: rgba(20, 20, 25, 0.68);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .glass-hover:hover {
+      border-color: rgba(255, 255, 255, 0.25);
+      background: rgba(30, 30, 38, 0.8);
+    }
+
+    /* Receipt serrated edge effect */
+    .receipt-edge {
+      background:
+        linear-gradient(-45deg, transparent 8px, #f4f4f0 0) 0 8px,
+        linear-gradient(45deg, transparent 8px, #f4f4f0 0) 0 8px;
+      background-repeat: repeat-x;
+      background-size: 16px 16px;
+      height: 16px;
+    }
+    .receipt-edge-top {
+      transform: rotate(180deg);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 999px;
+    }
+
+    /* Animated fill bar */
+    .vote-bar {
+      transition: width 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Confetti canvas overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Active button spring */
+    .btn-spring {
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .btn-spring:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-grid flex flex-col justify-between relative selection:bg-neon-pink selection:text-white">
+
+  <!-- Ambient Neon Blobs -->
+  <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+    <div class="absolute -top-24 -left-24 w-80 h-80 sm:w-96 sm:h-96 bg-neon-pink/25 rounded-full blur-[110px] animate-pulse-glow"></div>
+    <div class="absolute top-1/3 -right-24 w-80 h-80 sm:w-96 sm:h-96 bg-neon-cyan/20 rounded-full blur-[110px] animate-pulse-glow" style="animation-delay: 1.5s;"></div>
+    <div class="absolute -bottom-24 left-1/3 w-80 h-80 bg-neon-purple/25 rounded-full blur-[120px] animate-pulse-glow" style="animation-delay: 0.75s;"></div>
+  </div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Toast Notification (Never use alert()) -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-300 -translate-y-4">
+    <div class="glass px-5 py-2.5 rounded-full border border-neon-cyan/50 shadow-[0_0_25px_rgba(0,245,212,0.3)] flex items-center gap-2 text-sm font-bold text-white">
+      <span id="toast-icon">✨</span>
+      <span id="toast-msg">Copied to clipboard!</span>
+    </div>
+  </div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="relative z-20 w-full max-w-2xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between">
+    <button onclick="goHome()" class="flex items-center gap-2 group focus:outline-none">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-neon-pink via-neon-purple to-neon-cyan flex items-center justify-center shadow-[0_0_15px_rgba(255,46,147,0.45)] group-hover:scale-105 transition-transform">
+        <span class="text-lg">⚡</span>
+      </div>
+      <div class="text-left leading-none">
+        <div class="font-display font-bold text-base tracking-tight text-white">VIBE CHECK</div>
+        <div class="text-[10px] font-mono uppercase tracking-widest text-neon-cyan">Unpopular Opinion</div>
+      </div>
+    </button>
+
+    <div class="flex items-center gap-2">
+      <!-- Submit Dilemma Button -->
+      <button onclick="openModal()" class="glass btn-spring px-3 py-2 rounded-xl text-xs font-bold text-zinc-200 hover:text-white hover:border-neon-pink/60 flex items-center gap-1.5">
+        <span class="text-neon-pink text-sm leading-none">+</span>
+        <span class="hidden sm:inline">Add Dilemma</span>
+        <span class="sm:hidden">Add</span>
+      </button>
+
+      <!-- Sound Toggle -->
+      <button id="sound-toggle" onclick="toggleSound()" title="Toggle Sound Effects" class="glass btn-spring w-9 h-9 rounded-xl flex items-center justify-center text-base hover:border-neon-cyan/60">
+        🔊
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT WRAPPER -->
+  <main id="app-shell" class="relative z-10 flex-1 w-full max-w-2xl mx-auto px-4 py-4 flex flex-col justify-center">
+
+    <!-- ===================================== -->
+    <!-- SCREEN 1: LANDING / CATEGORY SELECT   -->
+    <!-- ===================================== -->
+    <section id="screen-home" class="w-full flex flex-col items-center text-center animate-pop-in">
+      <!-- Live Pill -->
+      <div class="inline-flex items-center gap-2 glass px-3.5 py-1.5 rounded-full mb-5 border border-white/10">
+        <span class="w-2 h-2 rounded-full bg-neon-lime animate-ping"></span>
+        <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-300">
+          <span id="live-player-count" class="text-white font-bold">14,289</span> judging vibes right now
+        </span>
+      </div>
+
+      <!-- Hero Headline -->
+      <h1 class="font-display font-bold text-4xl sm:text-6xl leading-[1.03] tracking-tight mb-4">
+        Are you the <br />
+        <span class="bg-gradient-to-r from-neon-cyan via-neon-lime to-neon-yellow bg-clip-text text-transparent">Hivemind</span>
+        or a
+        <span class="bg-gradient-to-r from-neon-pink via-fuchsia-400 to-neon-purple bg-clip-text text-transparent">Menace?</span>
+      </h1>
+
+      <p class="text-zinc-400 text-sm sm:text-base max-w-md mb-7 leading-relaxed">
+        10 rapid-fire Gen Z dilemmas. Zero sign-up. Pick your side, expose your <span class="text-white font-semibold">Delulu Meter</span>, and drop your Vibe Receipt in the group chat.
+      </p>
+
+      <!-- Category Pack Selector -->
+      <div class="w-full grid grid-cols-1 sm:grid-cols-3 gap-3 mb-7">
+        <button onclick="selectCategory('daily')" id="cat-daily" class="cat-card glass btn-spring p-4 rounded-2xl text-left border-2 border-neon-cyan bg-neon-cyan/10 shadow-[0_0_24px_rgba(0,245,212,0.18)]">
+          <div class="text-2xl mb-1.5">🔥</div>
+          <div class="font-display font-bold text-sm text-white">Daily Chaos</div>
+          <div class="text-[11px] text-zinc-400 mt-0.5">Texts, coffee & unhinged habits</div>
+        </button>
+
+        <button onclick="selectCategory('dating')" id="cat-dating" class="cat-card glass btn-spring p-4 rounded-2xl text-left border-2 border-white/10 hover:border-neon-pink/60">
+          <div class="text-2xl mb-1.5">💔</div>
+          <div class="font-display font-bold text-sm text-white">Dating & Texts</div>
+          <div class="text-[11px] text-zinc-400 mt-0.5">Read receipts & situationships</div>
+        </button>
+
+        <button onclick="selectCategory('food')" id="cat-food" class="cat-card glass btn-spring p-4 rounded-2xl text-left border-2 border-white/10 hover:border-neon-lime/60">
+          <div class="text-2xl mb-1.5">🍕</div>
+          <div class="font-display font-bold text-sm text-white">Food Crimes</div>
+          <div class="text-[11px] text-zinc-400 mt-0.5">Controversial bites & iced coffee</div>
+        </button>
+      </div>
+
+      <!-- Custom Community Pack Notice (Shows only if user added custom dilemmas) -->
+      <button id="cat-custom-btn" onclick="selectCategory('custom')" class="hidden w-full mb-5 glass btn-spring px-4 py-3 rounded-2xl border-2 border-neon-yellow/60 bg-neon-yellow/10 flex items-center justify-between">
+        <div class="flex items-center gap-2.5 text-left">
+          <span class="text-xl">🛠️</span>
+          <div>
+            <div class="font-display font-bold text-sm text-neon-yellow">Your Custom Pack</div>
+            <div id="custom-count-label" class="text-[11px] text-zinc-300">0 dilemmas saved locally</div>
+          </div>
+        </div>
+        <span class="text-xs font-mono font-bold text-white bg-white/10 px-2.5 py-1 rounded-full">PLAY</span>
+      </button>
+
+      <!-- Big Instant Start CTA -->
+      <button onclick="startGame()" class="w-full sm:w-auto sm:min-w-[280px] btn-spring relative group rounded-2xl p-[2px] bg-gradient-to-r from-neon-pink via-neon-purple to-neon-cyan shadow-[0_0_35px_rgba(255,46,147,0.45)] hover:shadow-[0_0_50px_rgba(0,245,212,0.5)]">
+        <div class="bg-zinc-950 rounded-[14px] px-8 py-4 flex items-center justify-center gap-3 group-hover:bg-zinc-900/90 transition-colors">
+          <span class="font-display font-bold text-lg tracking-wide text-white uppercase">Start Showdown</span>
+          <span class="text-xl group-hover:translate-x-1 transition-transform">→</span>
+        </div>
+      </button>
+
+      <!-- Subtle quick rules -->
+      <div class="mt-6 flex items-center justify-center gap-4 text-[11px] font-mono text-zinc-500">
+        <span>10 ROUNDS</span>
+        <span>•</span>
+        <span>NO LOGIN</span>
+        <span>•</span>
+        <span>INSTANT RECEIPT</span>
+      </div>
+    </section>
+
+    <!-- ===================================== -->
+    <!-- SCREEN 2: 10-ROUND VOTING ARENA       -->
+    <!-- ===================================== -->
+    <section id="screen-game" class="hidden w-full flex-col">
+      <!-- HUD: Round, Streak, Delulu Meter -->
+      <div class="w-full mb-4 flex items-center justify-between gap-2">
+        <!-- Round pill -->
+        <div class="glass px-3.5 py-2 rounded-xl flex items-center gap-2">
+          <span class="text-[10px] font-mono uppercase text-zinc-400">Round</span>
+          <span id="hud-round" class="font-display font-bold text-sm text-white">1/10</span>
+        </div>
+
+        <!-- Live Streak -->
+        <div id="streak-pill" class="glass px-3.5 py-2 rounded-xl flex items-center gap-1.5 border border-white/10 transition-all">
+          <span id="streak-icon">🔥</span>
+          <span class="text-[10px] font-mono uppercase text-zinc-400">Streak</span>
+          <span id="hud-streak" class="font-display font-bold text-sm text-neon-yellow">0</span>
+        </div>
+
+        <!-- Delulu / Unpopular Score -->
+        <div class="glass px-3.5 py-2 rounded-xl flex items-center gap-2">
+          <span class="text-[10px] font-mono uppercase text-zinc-400">Delulu</span>
+          <span id="hud-delulu" class="font-display font-bold text-sm text-neon-pink">0%</span>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-2 bg-zinc-900 rounded-full overflow-hidden mb-5 border border-white/5">
+        <div id="progress-bar" class="h-full bg-gradient-to-r from-neon-pink via-neon-purple to-neon-cyan transition-all duration-500 ease-out" style="width: 10%;"></div>
+      </div>
+
+      <!-- Category Badge & Prompt -->
+      <div class="text-center mb-5">
+        <span id="game-category-badge" class="inline-block text-[10px] font-mono uppercase tracking-widest px-3 py-1 rounded-full bg-white/5 border border-white/10 text-neon-cyan mb-2.5">
+          Daily Chaos
+        </span>
+        <h2 id="question-title" class="font-display font-bold text-2xl sm:text-3xl text-white leading-tight">
+          Which one is the bigger crime?
+        </h2>
+      </div>
+
+      <!-- Head-to-Head Cards Container -->
+      <div id="cards-container" class="relative w-full grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+        <!-- VS Floating Badge -->
+        <div class="hidden sm:flex absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-zinc-950 border-2 border-white/20 items-center justify-center font-display font-black text-xs text-white shadow-[0_0_20px_rgba(0,0,0,0.9)]">
+          VS
+        </div>
+
+        <!-- OPTION A -->
+        <button id="btn-option-a" onclick="castVote('A')" class="vote-card relative overflow-hidden glass btn-spring rounded-3xl p-6 sm:p-7 min-h-[168px] sm:min-h-[210px] flex flex-col justify-center items-center text-center border-2 border-white/10 hover:border-neon-cyan/70 group cursor-pointer">
+          <!-- Animated Reveal Fill Bar -->
+          <div id="bar-a" class="vote-bar absolute inset-y-0 left-0 w-0 bg-gradient-to-r from-neon-cyan/35 to-neon-cyan/15 pointer-events-none z-0"></div>
+          
+          <div class="relative z-10 flex flex-col items-center">
+            <span id="emoji-a" class="text-4xl sm:text-5xl mb-3 group-hover:scale-110 transition-transform">👻</span>
+            <p id="text-a" class="font-display font-bold text-lg sm:text-xl text-white leading-snug">
+              Leaving someone on Read for 3 days
+            </p>
+            <!-- Percentage reveal (hidden before vote) -->
+            <div id="result-a" class="hidden mt-3 items-center gap-2">
+              <span id="pct-a" class="font-mono font-extrabold text-3xl text-neon-cyan">64%</span>
+              <span id="tag-a" class="text-[10px] font-mono uppercase font-bold px-2 py-0.5 rounded-full bg-white/10 text-white">YOUR PICK</span>
+            </div>
+          </div>
+        </button>
+
+        <!-- OPTION B -->
+        <button id="btn-option-b" onclick="castVote('B')" class="vote-card relative overflow-hidden glass btn-spring rounded-3xl p-6 sm:p-7 min-h-[168px] sm:min-h-[210px] flex flex-col justify-center items-center text-center border-2 border-white/10 hover:border-neon-pink/70 group cursor-pointer">
+          <!-- Animated Reveal Fill Bar -->
+          <div id="bar-b" class="vote-bar absolute inset-y-0 left-0 w-0 bg-gradient-to-r from-neon-pink/35 to-neon-pink/15 pointer-events-none z-0"></div>
+          
+          <div class="relative z-10 flex flex-col items-center">
+            <span id="emoji-b" class="text-4xl sm:text-5xl mb-3 group-hover:scale-110 transition-transform">🫠</span>
+            <p id="text-b" class="font-display font-bold text-lg sm:text-xl text-white leading-snug">
+              Double texting immediately after 2 mins
+            </p>
+            <!-- Percentage reveal (hidden before vote) -->
+            <div id="result-b" class="hidden mt-3 items-center gap-2">
+              <span id="pct-b" class="font-mono font-extrabold text-3xl text-neon-pink">36%</span>
+              <span id="tag-b" class="text-[10px] font-mono uppercase font-bold px-2 py-0.5 rounded-full bg-white/10 text-white">YOUR PICK</span>
+            </div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Post-Vote Verdict Banner + Next Button -->
+      <div id="verdict-area" class="opacity-0 pointer-events-none transition-all duration-300 translate-y-2 flex flex-col items-center gap-3">
+        <div id="verdict-pill" class="glass px-5 py-2.5 rounded-2xl border border-white/15 flex items-center gap-2.5 text-center">
+          <span id="verdict-emoji" class="text-xl">🧠</span>
+          <span id="verdict-text" class="font-bold text-sm text-white">You matched the Hivemind!</span>
+        </div>
+
+        <button id="btn-next" onclick="nextRound()" class="w-full sm:w-auto sm:min-w-[220px] btn-spring bg-white text-zinc-950 hover:bg-neon-lime font-display font-bold text-base px-8 py-3.5 rounded-2xl shadow-[0_0_25px_rgba(255,255,255,0.2)] flex items-center justify-center gap-2">
+          <span id="btn-next-label">Next Dilemma</span>
+          <span>→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================== -->
+    <!-- SCREEN 3: VIBE RECEIPT RESULT CARD    -->
+    <!-- ===================================== -->
+    <section id="screen-result" class="hidden w-full flex-col items-center animate-slide-up">
+      <div class="text-center mb-4">
+        <span class="text-[11px] font-mono uppercase tracking-widest text-neon-lime">Screenshot & drop in the group chat</span>
+      </div>
+
+      <!-- THE RECEIPT CARD (High-contrast paper aesthetic) -->
+      <div class="w-full max-w-sm mx-auto drop-shadow-[0_25px_60px_rgba(255,46,147,0.35)]">
+        <div class="receipt-edge receipt-edge-top w-full"></div>
+        <div class="bg-[#f4f4f0] text-zinc-900 px-6 py-5 font-mono">
+          <!-- Receipt Header -->
+          <div class="text-center border-b-2 border-dashed border-zinc-400 pb-4 mb-4">
+            <div class="text-xs font-extrabold tracking-widest uppercase">*** VIBE CHECK ARENA ***</div>
+            <div class="text-[10px] text-zinc-600 mt-0.5" id="receipt-date">ORDER #404 • DEC 23, 2026</div>
+            <div class="text-[10px] text-zinc-600">PACK: <span id="receipt-pack" class="font-bold uppercase">DAILY CHAOS</span></div>
+          </div>
+
+          <!-- Archetype Verdict -->
+          <div class="text-center mb-4">
+            <div class="text-[10px] uppercase tracking-widest text-zinc-500">OFFICIAL DIAGNOSIS:</div>
+            <div id="receipt-emoji" class="text-4xl my-1">😈</div>
+            <div id="receipt-title" class="font-display font-black text-2xl tracking-tight leading-none uppercase text-zinc-950">
+              Certified Menace
+            </div>
+            <div id="receipt-subtitle" class="text-[11px] text-zinc-600 mt-1.5 leading-snug">
+              You woke up and chose maximum chaos today.
+            </div>
+          </div>
+
+          <!-- Stats Breakdown -->
+          <div class="border-t-2 border-b-2 border-dashed border-zinc-400 py-3 my-3 space-y-1.5 text-xs">
+            <div class="flex justify-between">
+              <span>HIVEMIND MATCHES</span>
+              <span id="receipt-matched" class="font-bold">4 / 10</span>
+            </div>
+            <div class="flex justify-between">
+              <span>UNPOPULAR TASTE</span>
+              <span id="receipt-delulu" class="font-bold text-pink-600">60%</span>
+            </div>
+            <div class="flex justify-between">
+              <span>BEST STREAK</span>
+              <span id="receipt-streak" class="font-bold">3 🔥</span>
+            </div>
+            <div class="flex justify-between">
+              <span>DELULU LEVEL</span>
+              <span id="receipt-level" class="font-bold">HIGH</span>
+            </div>
+          </div>
+
+          <!-- Mini Emoji Grid (Wordle-style spoiler-free share) -->
+          <div class="text-center my-3">
+            <div class="text-[10px] text-zinc-500 mb-1.5 uppercase">YOUR 10-ROUND TRAIL</div>
+            <div id="receipt-grid" class="text-lg tracking-widest">🟩🟥🟥🟩🟥🟩🟥🟥🟩🟥</div>
+            <div class="text-[9px] text-zinc-500 mt-1">🟩 Hivemind &nbsp; 🟥 Menace</div>
+          </div>
+
+          <!-- Fake Barcode -->
+          <div class="mt-4 pt-3 border-t border-zinc-300 text-center">
+            <div class="h-8 w-full flex items-stretch justify-center gap-[2px] opacity-80">
+              <div class="w-1 bg-zinc-900"></div><div class="w-0.5 bg-zinc-900"></div><div class="w-2 bg-zinc-900"></div>
+              <div class="w-1 bg-zinc-900"></div><div class="w-0.5 bg-zinc-900"></div><div class="w-1.5 bg-zinc-900"></div>
+              <div class="w-1 bg-zinc-900"></div><div class="w-2 bg-zinc-900"></div><div class="w-0.5 bg-zinc-900"></div>
+              <div class="w-1 bg-zinc-900"></div><div class="w-1.5 bg-zinc-900"></div><div class="w-0.5 bg-zinc-900"></div>
+              <div class="w-2 bg-zinc-900"></div><div class="w-1 bg-zinc-900"></div><div class="w-0.5 bg-zinc-900"></div>
+              <div class="w-1 bg-zinc-900"></div><div class="w-2 bg-zinc-900"></div><div class="w-0.5 bg-zinc-900"></div>
+            </div>
+            <div class="text-[9px] tracking-[0.25em] text-zinc-600 mt-1">VIBECK.APP // NO REFUNDS</div>
+          </div>
+        </div>
+        <div class="receipt-edge w-full"></div>
+      </div>
+
+      <!-- Result Actions -->
+      <div class="w-full max-w-sm mx-auto mt-5 flex flex-col gap-2.5">
+        <button onclick="copyShareScore()" class="w-full btn-spring bg-gradient-to-r from-neon-pink to-neon-purple text-white font-display font-bold text-base py-3.5 rounded-2xl shadow-[0_0_25px_rgba(255,46,147,0.4)] flex items-center justify-center gap-2">
+          <span>📋</span>
+          <span>Copy Challenge & Score</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="startGame()" class="glass btn-spring text-white font-bold text-sm py-3 rounded-2xl hover:border-neon-cyan/60">
+            🔄 Play Again
+          </button>
+          <button onclick="goHome()" class="glass btn-spring text-zinc-300 hover:text-white font-bold text-sm py-3 rounded-2xl">
+            🏠 Categories
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="relative z-10 w-full max-w-2xl mx-auto px-4 py-3 text-center text-[11px] font-mono text-zinc-600">
+    Built for chaotic group chats • Press <span class="text-zinc-400">1</span> or <span class="text-zinc-400">2</span> on desktop
+  </footer>
+
+  <!-- ===================================== -->
+  <!-- MODAL: SUBMIT YOUR OWN DILEMMA        -->
+  <!-- ===================================== -->
+  <div id="submit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <!-- Backdrop -->
+    <div onclick="closeModal()" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+
+    <!-- Modal Card -->
+    <div class="relative z-10 w-full max-w-md glass rounded-3xl p-6 border border-white/15 shadow-[0_0_50px_rgba(0,0,0,0.8)] animate-pop-in">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="font-display font-bold text-xl text-white">Drop Your Dilemma</h3>
+          <p class="text-xs text-zinc-400">Saved locally so you can play it immediately.</p>
+        </div>
+        <button onclick="closeModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 flex items-center justify-center text-zinc-300">✕</button>
+      </div>
+
+      <form id="custom-form" onsubmit="saveCustomDilemma(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-[11px] font-mono uppercase text-zinc-400 mb-1">Question Prompt</label>
+          <input id="input-prompt" type="text" required maxlength="60" placeholder="Which one is actually worse?" class="w-full bg-zinc-900/90 border border-white/10 focus:border-neon-cyan rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition-colors" />
+        </div>
+
+        <div class="grid grid-cols-1 gap-3">
+          <div>
+            <label class="block text-[11px] font-mono uppercase text-neon-cyan mb-1">Option A</label>
+            <input id="input-a" type="text" required maxlength="80" placeholder="e.g. Replying in your head and forgetting" class="w-full bg-zinc-900/90 border border-white/10 focus:border-neon-cyan rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition-colors" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-mono uppercase text-neon-pink mb-1">Option B</label>
+            <input id="input-b" type="text" required maxlength="80" placeholder="e.g. Calling right after they text 'busy'" class="w-full bg-zinc-900/90 border border-white/10 focus:border-neon-pink rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition-colors" />
+          </div>
+        </div>
+
+        <div class="pt-2 flex gap-2.5">
+          <button type="submit" class="flex-1 btn-spring bg-gradient-to-r from-neon-cyan to-neon-lime text-zinc-950 font-display font-bold text-sm py-3 rounded-xl">
+            Save & Add to Pack
+          </button>
+          <button type="button" onclick="playCustomNow()" class="glass btn-spring px-4 py-3 rounded-xl text-xs font-bold text-white hover:border-neon-yellow/60">
+            Play Now
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================== -->
+  <!-- APPLICATION LOGIC (Vanilla JS)        -->
+  <!-- ===================================== -->
+  <script>
+    /* -------------------------------------------
+       1. CURATED GEN Z DILEMMA PACKS
+       pctA = simulated crowd consensus % for Option A
+    ------------------------------------------- */
+    const QUESTION_PACKS = {
+      daily: {
+        name: "Daily Chaos",
+        questions: [
+          {
+            prompt: "Which one is more unhinged?",
+            a: { text: "Voice notes over 2 minutes", emoji: "🎙️" },
+            b: { text: "Unannounced phone calls", emoji: "📞" },
+            pctA: 42
+          },
+          {
+            prompt: "Pick your toxic coffee habit:",
+            a: { text: "Paying ₹350 for iced latte", emoji: "🧋" },
+            b: { text: "Pretending you love black coffee", emoji: "☕" },
+            pctA: 68
+          },
+          {
+            prompt: "Which one ruins your day faster?",
+            a: { text: "Battery dying at 12% in public", emoji: "🪫" },
+            b: { text: "Forgetting headphones at home", emoji: "🎧" },
+            pctA: 37
+          },
+          {
+            prompt: "How are you surviving 8 AM lectures/work?",
+            a: { text: "7 alarms spaced 2 mins apart", emoji: "⏰" },
+            b: { text: "1 raw alarm & pure adrenaline", emoji: "💀" },
+            pctA: 74
+          },
+          {
+            prompt: "Be honest about your browser:",
+            a: { text: "87 open tabs you'll 'read later'", emoji: "🗂️" },
+            b: { text: "Closing everything obsessively", emoji: "🧹" },
+            pctA: 63
+          },
+          {
+            prompt: "Pick the bigger flex in 2026:",
+            a: { text: "8 hours of uninterrupted sleep", emoji: "😴" },
+            b: { text: "Screen time under 2 hours", emoji: "📵" },
+            pctA: 71
+          },
+          {
+            prompt: "Which notification hits hardest?",
+            a: { text: "'Plans cancelled' text", emoji: "🛋️" },
+            b: { text: "'Salary credited' SMS", emoji: "💸" },
+            pctA: 29
+          },
+          {
+            prompt: "Worst public transport crime:",
+            a: { text: "Reels on full speaker volume", emoji: "🔊" },
+            b: { text: "Someone leaning on your shoulder", emoji: "🧍" },
+            pctA: 81
+          },
+          {
+            prompt: "Be real about your group chat:",
+            a: { text: "Only sending memes, never talking", emoji: "🐸" },
+            b: { text: "Lurking in silence for 3 months", emoji: "👀" },
+            pctA: 66
+          },
+          {
+            prompt: "Final boss of adulting:",
+            a: { text: "Calling to book a doctor visit", emoji: "🏥" },
+            b: { text: "Returning an online order on time", emoji: "📦" },
+            pctA: 58
+          }
+        ]
+      },
+      dating: {
+        name: "Dating & Texts",
+        questions: [
+          {
+            prompt: "Which text crime is worse?",
+            a: { text: "Leaving on Read for 3 days", emoji: "👻" },
+            b: { text: "Double texting after 2 minutes", emoji: "🫠" },
+            pctA: 64
+          },
+          {
+            prompt: "Biggest instant 'ick':",
+            a: { text: "Ending normal texts with a period.", emoji: "⚫" },
+            b: { text: "Replying 'K' to a whole paragraph", emoji: "🧊" },
+            pctA: 24
+          },
+          {
+            prompt: "First date nightmare:",
+            a: { text: "They pull out a podcast mic", emoji: "🎤" },
+            b: { text: "They say 'I'm an alpha' unironically", emoji: "🐺" },
+            pctA: 31
+          },
+          {
+            prompt: "The 'typing...' bubble appears for 4 mins:",
+            a: { text: "They send just 'haha yeah'", emoji: "🤡" },
+            b: { text: "It disappears completely forever", emoji: "💨" },
+            pctA: 55
+          },
+          {
+            prompt: "Pick the bigger red flag:",
+            a: { text: "Zero photos on Instagram", emoji: "🕵️" },
+            b: { text: "50+ gym mirror selfies", emoji: "💪" },
+            pctA: 22
+          },
+          {
+            prompt: "They say 'We need to talk':",
+            a: { text: "Heart rate immediately hits 180 BPM", emoji: "💓" },
+            b: { text: "Draft 12 fake excuses just in case", emoji: "📝" },
+            pctA: 69
+          },
+          {
+            prompt: "Worst way to get rejected:",
+            a: { text: "'You remind me of my sibling'", emoji: "🪦" },
+            b: { text: "Liked your confession with a 👍", emoji: "👍" },
+            pctA: 41
+          },
+          {
+            prompt: "Talking stage rules:",
+            a: { text: "Watching their stories in 0.5 sec", emoji: "⚡" },
+            b: { text: "Waiting 4 hours to reply on purpose", emoji: "⏳" },
+            pctA: 47
+          },
+          {
+            prompt: "After a breakup, which is wilder?",
+            a: { text: "Listening to sad songs at 3 AM", emoji: "🌧️" },
+            b: { text: "Getting bangs / shaving head", emoji: "✂️" },
+            pctA: 38
+          },
+          {
+            prompt: "Which apology is fakest?",
+            a: { text: "'Sorry you felt that way'", emoji: "🙃" },
+            b: { text: "'My phone fell in the pool lol'", emoji: "🏊" },
+            pctA: 72
+          }
+        ]
+      },
+      food: {
+        name: "Food Crimes",
+        questions: [
+          {
+            prompt: "Which Maggi crime should be illegal?",
+            a: { text: "Adding ketchup on top", emoji: "🍅" },
+            b: { text: "Eating it watery like soup", emoji: "🥣" },
+            pctA: 79
+          },
+          {
+            prompt: "Pizza debate of the century:",
+            a: { text: "Pineapple belongs on pizza", emoji: "🍍" },
+            b: { text: "Straight to jail, no trial", emoji: "🚓" },
+            pctA: 26
+          },
+          {
+            prompt: "Pick your controversial chai take:",
+            a: { text: "Cold brew / Iced tea beats Chai", emoji: "🧊" },
+            b: { text: "Masala Chai is undefeated forever", emoji: "🍵" },
+            pctA: 19
+          },
+          {
+            prompt: "Biryani with elaichi (cardamom):",
+            a: { text: "Biting into it ruins my whole week", emoji: "🤢" },
+            b: { text: "It's essential for the flavor", emoji: "🌿" },
+            pctA: 83
+          },
+          {
+            prompt: "Midnight snack reality:",
+            a: { text: "Cold leftover pizza from fridge", emoji: "🍕" },
+            b: { text: "Eating raw cheese straight out", emoji: "🧀" },
+            pctA: 71
+          },
+          {
+            prompt: "French fries etiquette:",
+            a: { text: "Dipping fries in vanilla ice cream", emoji: "🍦" },
+            b: { text: "Plain salted, no sauce at all", emoji: "🍟" },
+            pctA: 58
+          },
+          {
+            prompt: "Momos chutney level:",
+            a: { text: "Extra spicy red lava chutney", emoji: "🌶️" },
+            b: { text: "Drowning everything in mayo", emoji: "🥛" },
+            pctA: 64
+          },
+          {
+            prompt: "Splitting the bill with friends:",
+            a: { text: "Order ₹900 steak & say 'split equal'", emoji: "🥩" },
+            b: { text: "Calculate down to the last ₹3", emoji: "🧮" },
+            pctA: 34
+          },
+          {
+            prompt: "Which one is the real scam?",
+            a: { text: "₹500 movie theater popcorn", emoji: "🍿" },
+            b: { text: "₹80 water bottle at airports", emoji: "💧" },
+            pctA: 52
+          },
+          {
+            prompt: "Coriander (dhaniya) on everything:",
+            a: { text: "Tastes like literal soap", emoji: "🧼" },
+            b: { text: "Adds instant soul to the dish", emoji: "🌱" },
+            pctA: 28
+          }
+        ]
+      }
+    };
+
+    /* -------------------------------------------
+       2. APP STATE
+    ------------------------------------------- */
+    let currentCategory = 'daily';
+    let activeQuestions = [];
+    let currentRound = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let matchedCount = 0;
+    let trail = []; // array of 'match' | 'menace'
+    let hasVotedThisRound = false;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    const CUSTOM_STORAGE_KEY = 'vibecheck_custom_dilemmas_v1';
+
+    /* -------------------------------------------
+       3. WEB AUDIO API SYNTH SOUNDS
+       (No external sound URLs needed)
+    ------------------------------------------- */
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, type = 'sine', duration = 0.12, gainVal = 0.12) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) { /* Ignore audio errors gracefully */ }
+    }
+
+    function playSfx(kind) {
+      if (kind === 'click') {
+        playTone(520, 'triangle', 0.08, 0.1);
+      } else if (kind === 'match') {
+        playTone(523.25, 'sine', 0.14, 0.12);
+        setTimeout(() => playTone(659.25, 'sine', 0.16, 0.12), 70);
+        setTimeout(() => playTone(783.99, 'sine', 0.22, 0.12), 140);
+      } else if (kind === 'menace') {
+        playTone(260, 'sawtooth', 0.15, 0.08);
+        setTimeout(() => playTone(195, 'sawtooth', 0.24, 0.09), 90);
+      } else if (kind === 'finish') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          setTimeout(() => playTone(f, 'triangle', 0.22, 0.12), i * 85);
+        });
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-toggle').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) playSfx('click');
+      showToast(soundEnabled ? 'Sound FX on' : 'Sound FX muted', soundEnabled ? '🔊' : '🔇');
+    }
+
+    /* -------------------------------------------
+       4. CONFETTI PARTICLE ENGINE
+    ------------------------------------------- */
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let particles = [];
+    let animId = null;
+
+    function resizeCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti(colors = ['#00f5d4', '#ff2e93', '#ccff00', '#fee440', '#9d4edd']) {
+      for (let i = 0; i < 65; i++) {
+        particles.push({
+          x: window.innerWidth / 2 + (Math.random() - 0.5) * 140,
+          y: window.innerHeight * 0.42,
+          vx: (Math.random() - 0.5) * 13,
+          vy: (Math.random() - 0.9) * 13,
+          size: Math.random() * 8 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12,
+          life: 1
+        });
+      }
+      if (!animId) updateConfetti();
+    }
+
+    function updateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      particles = particles.filter(p => p.life > 0.02);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.35; // gravity
+        p.rot += p.vRot;
+        p.life -= 0.016;
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rot * Math.PI) / 180);
+        cCtx.globalAlpha = Math.max(0, p.life);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        cCtx.restore();
+      }
+      if (particles.length > 0) {
+        animId = requestAnimationFrame(updateConfetti);
+      } else {
+        animId = null;
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    /* -------------------------------------------
+       5. NAVIGATION & SCREEN HELPERS
+    ------------------------------------------- */
+    function showScreen(id) {
+      ['screen-home', 'screen-game', 'screen-result'].forEach(s => {
+        const el = document.getElementById(s);
+        if (s === id) {
+          el.classList.remove('hidden');
+          el.classList.add('flex');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+    }
+
+    function goHome() {
+      playSfx('click');
+      refreshCustomPackUI();
+      showScreen('screen-home');
+    }
+
+    function showToast(msg, icon = '✨') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('opacity-0', '-translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-4');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    /* -------------------------------------------
+       6. CATEGORY SELECTION & CUSTOM PACK
+    ------------------------------------------- */
+    function getCustomDilemmas() {
+      try {
+        return JSON.parse(localStorage.getItem(CUSTOM_STORAGE_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function refreshCustomPackUI() {
+      const list = getCustomDilemmas();
+      const btn = document.getElementById('cat-custom-btn');
+      const label = document.getElementById('custom-count-label');
+      if (list.length > 0) {
+        btn.classList.remove('hidden');
+        label.textContent = `${list.length} custom dilemma${list.length > 1 ? 's' : ''} saved locally`;
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
+    function selectCategory(cat) {
+      playSfx('click');
+      currentCategory = cat;
+
+      // Reset styles on category cards
+      document.querySelectorAll('.cat-card').forEach(el => {
+        el.classList.remove('border-neon-cyan', 'bg-neon-cyan/10', 'shadow-[0_0_24px_rgba(0,245,212,0.18)]',
+                            'border-neon-pink', 'bg-neon-pink/10', 'border-neon-lime', 'bg-neon-lime/10');
+        el.classList.add('border-white/10');
+      });
+
+      const activeBtn = document.getElementById(`cat-${cat}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('border-white/10');
+        if (cat === 'daily') activeBtn.classList.add('border-neon-cyan', 'bg-neon-cyan/10', 'shadow-[0_0_24px_rgba(0,245,212,0.18)]');
+        if (cat === 'dating') activeBtn.classList.add('border-neon-pink', 'bg-neon-pink/10');
+        if (cat === 'food') activeBtn.classList.add('border-neon-lime', 'bg-neon-lime/10');
+      }
+    }
+
+    /* -------------------------------------------
+       7. GAMEPLAY LOOP
+    ------------------------------------------- */
+    function startGame() {
+      playSfx('click');
+      currentRound = 0;
+      streak = 0;
+      bestStreak = 0;
+      matchedCount = 0;
+      trail = [];
+      hasVotedThisRound = false;
+
+      if (currentCategory === 'custom') {
+        const custom = getCustomDilemmas();
+        if (custom.length === 0) {
+          showToast('Add a custom dilemma first!', '🛠️');
+          openModal();
+          return;
+        }
+        // Pad up to 10 rounds using Daily Chaos if user added fewer than 10
+        const combined = [...custom];
+        const fallback = QUESTION_PACKS.daily.questions;
+        let idx = 0;
+        while (combined.length < 10 && idx < fallback.length) {
+          combined.push(fallback[idx++]);
+        }
+        activeQuestions = combined.slice(0, 10);
+        document.getElementById('game-category-badge').textContent = 'Custom Mix';
+      } else {
+        const pack = QUESTION_PACKS[currentCategory];
+        activeQuestions = [...pack.questions];
+        document.getElementById('game-category-badge').textContent = pack.name;
+      }
+
+      showScreen('screen-game');
+      renderRound();
+    }
+
+    function renderRound() {
+      hasVotedThisRound = false;
+      const q = activeQuestions[currentRound];
+      const total = activeQuestions.length;
+
+      // Update HUD
+      document.getElementById('hud-round').textContent = `${currentRound + 1}/${total}`;
+      document.getElementById('hud-streak').textContent = streak;
+      const deluluPct = currentRound === 0 ? 0 : Math.round(((currentRound - matchedCount) / currentRound) * 100);
+      document.getElementById('hud-delulu').textContent = `${deluluPct}%`;
+      document.getElementById('progress-bar').style.width = `${((currentRound + 1) / total) * 100}%`;
+
+      // Prompt & Options
+      document.getElementById('question-title').textContent = q.prompt;
+      document.getElementById('emoji-a').textContent = q.a.emoji || '🔥';
+      document.getElementById('text-a').textContent = q.a.text;
+      document.getElementById('emoji-b').textContent = q.b.emoji || '💀';
+      document.getElementById('text-b').textContent = q.b.text;
+
+      // Reset card visual states
+      ['a', 'b'].forEach(side => {
+        document.getElementById(`bar-${side}`).style.width = '0%';
+        document.getElementById(`result-${side}`).classList.add('hidden');
+        document.getElementById(`result-${side}`).classList.remove('flex');
+        const btn = document.getElementById(`btn-option-${side}`);
+        btn.disabled = false;
+        btn.classList.remove('opacity-60', 'border-neon-cyan', 'border-neon-pink', 'ring-2', 'ring-neon-cyan/50', 'ring-neon-pink/50');
+        btn.classList.add('border-white/10');
+      });
+
+      // Hide verdict area
+      const verdict = document.getElementById('verdict-area');
+      verdict.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2');
+
+      // Re-trigger pop animation
+      const container = document.getElementById('cards-container');
+      container.classList.remove('animate-pop-in');
+      void container.offsetWidth;
+      container.classList.add('animate-pop-in');
+    }
+
+    function castVote(choice) {
+      if (hasVotedThisRound) return;
+      hasVotedThisRound = true;
+
+      const q = activeQuestions[currentRound];
+      const pctA = q.pctA;
+      const pctB = 100 - pctA;
+
+      const userPct = choice === 'A' ? pctA : pctB;
+      const majority = pctA >= 50 ? 'A' : 'B';
+      const isMatch = choice === majority;
+
+      // Update stats
+      if (isMatch) {
+        matchedCount++;
+        streak++;
+        if (streak > bestStreak) bestStreak = streak;
+        trail.push('🟩');
+        playSfx('match');
+        if (streak >= 3) launchConfetti(['#00f5d4', '#ccff00', '#ffffff']);
+      } else {
+        streak = 0;
+        trail.push('🟥');
+        playSfx('menace');
+        // Shake screen slightly on rare/unpopular picks
+        const shell = document.getElementById('app-shell');
+        shell.classList.remove('animate-shake');
+        void shell.offsetWidth;
+        shell.classList.add('animate-shake');
+      }
+
+      // Disable buttons & animate fill bars
+      const btnA = document.getElementById('btn-option-a');
+      const btnB = document.getElementById('btn-option-b');
+      btnA.disabled = true;
+      btnB.disabled = true;
+
+      document.getElementById('bar-a').style.width = `${pctA}%`;
+      document.getElementById('bar-b').style.width = `${pctB}%`;
+
+      document.getElementById('pct-a').textContent = `${pctA}%`;
+      document.getElementById('pct-b').textContent = `${pctB}%`;
+
+      document.getElementById('tag-a').classList.toggle('hidden', choice !== 'A');
+      document.getElementById('tag-b').classList.toggle('hidden', choice !== 'B');
+
+      document.getElementById('result-a').classList.remove('hidden');
+      document.getElementById('result-a').classList.add('flex');
+      document.getElementById('result-b').classList.remove('hidden');
+      document.getElementById('result-b').classList.add('flex');
+
+      if (choice === 'A') {
+        btnA.classList.add('border-neon-cyan', 'ring-2', 'ring-neon-cyan/50');
+        btnB.classList.add('opacity-60');
+      } else {
+        btnB.classList.add('border-neon-pink', 'ring-2', 'ring-neon-pink/50');
+        btnA.classList.add('opacity-60');
+      }
+
+      // Update HUD immediately
+      const answered = currentRound + 1;
+      document.getElementById('hud-streak').textContent = streak;
+      document.getElementById('hud-delulu').textContent = `${Math.round(((answered - matchedCount) / answered) * 100)}%`;
+
+      // Verdict pill message
+      const vEmoji = document.getElementById('verdict-emoji');
+      const vText = document.getElementById('verdict-text');
+      if (isMatch) {
+        vEmoji.textContent = streak >= 3 ? '🔥' : '🧠';
+        vText.textContent = streak >= 3
+          ? `${streak}x Streak! You ARE the Hivemind.`
+          : `Matched ${userPct}% of the crowd. Safe pick.`;
+      } else {
+        vEmoji.textContent = userPct < 30 ? '🚨' : '😈';
+        vText.textContent = userPct < 30
+          ? `RARE MENACE (${userPct}%). Seek help immediately.`
+          : `Unpopular pick (${userPct}%). Major main character energy.`;
+      }
+
+      // Update Next Button label on last round
+      const nextLabel = document.getElementById('btn-next-label');
+      nextLabel.textContent = (currentRound + 1 >= activeQuestions.length) ? 'Print My Vibe Receipt' : 'Next Dilemma';
+
+      const verdict = document.getElementById('verdict-area');
+      verdict.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
+    }
+
+    function nextRound() {
+      playSfx('click');
+      if (currentRound + 1 >= activeQuestions.length) {
+        showResults();
+      } else {
+        currentRound++;
+        renderRound();
+      }
+    }
+
+    /* -------------------------------------------
+       8. VIBE RECEIPT RESULTS
+    ------------------------------------------- */
+    function getVerdictProfile(unpopularPct) {
+      if (unpopularPct <= 20) {
+        return {
+          emoji: '🤖',
+          title: 'NPC Energy',
+          subtitle: 'You literally share one braincell with the entire internet.',
+          level: 'LOW'
+        };
+      } else if (unpopularPct <= 40) {
+        return {
+          emoji: '✨',
+          title: 'Main Character',
+          subtitle: 'Mostly relatable, just enough spice to keep it interesting.',
+          level: 'BALANCED'
+        };
+      } else if (unpopularPct <= 60) {
+        return {
+          emoji: '🤡',
+          title: 'Professional Hater',
+          subtitle: 'You love arguing in the group chat just for the plot.',
+          level: 'SPICY'
+        };
+      } else if (unpopularPct <= 80) {
+        return {
+          emoji: '😈',
+          title: 'Certified Menace',
+          subtitle: 'You woke up and chose maximum chaos today.',
+          level: 'HIGH'
+        };
+      } else {
+        return {
+          emoji: '👽',
+          title: 'Final Boss Delulu',
+          subtitle: 'Scientists need to study your opinions in a lab.',
+          level: 'CRITICAL'
+        };
+      }
+    }
+
+    function showResults() {
+      playSfx('finish');
+      launchConfetti();
+
+      const total = activeQuestions.length;
+      const unpopularPct = Math.round(((total - matchedCount) / total) * 100);
+      const profile = getVerdictProfile(unpopularPct);
+
+      const now = new Date();
+      const orderNum = Math.floor(Math.random() * 900) + 100;
+      document.getElementById('receipt-date').textContent =
+        `ORDER #${orderNum} • ${now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase()}`;
+
+      const packName = currentCategory === 'custom' ? 'CUSTOM MIX' : QUESTION_PACKS[currentCategory].name.toUpperCase();
+      document.getElementById('receipt-pack').textContent = packName;
+
+      document.getElementById('receipt-emoji').textContent = profile.emoji;
+      document.getElementById('receipt-title').textContent = profile.title;
+      document.getElementById('receipt-subtitle').textContent = profile.subtitle;
+
+      document.getElementById('receipt-matched').textContent = `${matchedCount} / ${total}`;
+      document.getElementById('receipt-delulu').textContent = `${unpopularPct}%`;
+      document.getElementById('receipt-streak').textContent = `${bestStreak} 🔥`;
+      document.getElementById('receipt-level').textContent = profile.level;
+      document.getElementById('receipt-grid').textContent = trail.join('');
+
+      showScreen('screen-result');
+    }
+
+    function copyShareScore() {
+      playSfx('click');
+      const total = activeQuestions.length;
+      const unpopularPct = Math.round(((total - matchedCount) / total) * 100);
+      const profile = getVerdictProfile(unpopularPct);
+      const text =
+        `⚡ VIBE CHECK: UNPOPULAR OPINION\n` +
+        `Diagnosis: ${profile.emoji} ${profile.title}\n` +
+        `Delulu Meter: ${unpopularPct}% | Hivemind: ${matchedCount}/${total}\n` +
+        `${trail.join('')}\n` +
+        `Think you're less unhinged? Take the test!`;
+
+      // iFrame-safe copy using execCommand
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Score copied! Drop it in the chat', '📋');
+      } catch (err) {
+        showToast('Could not copy automatically', '⚠️');
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* -------------------------------------------
+       9. SUBMIT CUSTOM DILEMMA MODAL
+    ------------------------------------------- */
+    function openModal() {
+      playSfx('click');
+      const modal = document.getElementById('submit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('submit-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveCustomDilemma(e) {
+      e.preventDefault();
+      const prompt = document.getElementById('input-prompt').value.trim();
+      const optA = document.getElementById('input-a').value.trim();
+      const optB = document.getElementById('input-b').value.trim();
+      if (!prompt || !optA || !optB) return;
+
+      const list = getCustomDilemmas();
+      const randomPctA = Math.floor(Math.random() * 61) + 20; // 20% to 80%
+      list.unshift({
+        prompt,
+        a: { text: optA, emoji: '⚡' },
+        b: { text: optB, emoji: '🔥' },
+        pctA: randomPctA
+      });
+
+      localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(list));
+      document.getElementById('custom-form').reset();
+      refreshCustomPackUI();
+      playSfx('match');
+      showToast('Dilemma added to your Custom Pack!', '🎉');
+      closeModal();
+    }
+
+    function playCustomNow() {
+      const list = getCustomDilemmas();
+      if (list.length === 0) {
+        showToast('Save at least 1 dilemma first!', '🛠️');
+        return;
+      }
+      closeModal();
+      currentCategory = 'custom';
+      startGame();
+    }
+
+    /* -------------------------------------------
+       10. KEYBOARD SHORTCUTS & LIVE COUNTER
+    ------------------------------------------- */
+    window.addEventListener('keydown', (e) => {
+      const inGame = !document.getElementById('screen-game').classList.contains('hidden');
+      const modalOpen = !document.getElementById('submit-modal').classList.contains('hidden');
+      if (!inGame || modalOpen) return;
+
+      if (e.key === '1' && !hasVotedThisRound) castVote('A');
+      if (e.key === '2' && !hasVotedThisRound) castVote('B');
+      if ((e.key === 'Enter' || e.key === ' ') && hasVotedThisRound) {
+        e.preventDefault();
+        nextRound();
+      }
+    });
+
+    // Subtle live player count flicker
+    setInterval(() => {
+      const el = document.getElementById('live-player-count');
+      if (!el) return;
+      const base = 14200 + Math.floor(Math.random() * 260);
+      el.textContent = base.toLocaleString();
+    }, 3500);
+
+    // Initialize UI on load
+    window.onload = function () {
+      refreshCustomPackUI();
+    };
+  </script>
+</body>
+</html>

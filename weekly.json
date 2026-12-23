@@ -1,0 +1,36 @@
+{
+  "weekLabel": "This Week's Chaos: Dec 2026",
+  "updatedAt": "2026-12-23",
+  "dilemmas": [
+    {
+      "category": "Dunesday Showdown",
+      "optionA": "Watching Avengers: Doomsday first",
+      "optionB": "Watching Dune: Part Three first",
+      "percentA": 62
+    },
+    {
+      "category": "Internet Drama",
+      "optionA": "Spoiler-free reviews only",
+      "optionB": "Open X immediately & risk everything",
+      "percentA": 74
+    },
+    {
+      "category": "Year-End Chaos",
+      "optionA": "Posting your Wrapped/Recap everywhere",
+      "optionB": "Quietly judging everyone else's recap",
+      "percentA": 41
+    },
+    {
+      "category": "Gaming Debate",
+      "optionA": "Playing day-1 bugs for the hype",
+      "optionB": "Waiting 6 months for patches & sale",
+      "percentA": 55
+    },
+    {
+      "category": "Holiday Reality",
+      "optionA": "New Year's Eve party in a crowd",
+      "optionB": "Home in bed by 10:30 PM",
+      "percentA": 28
+    }
+  ]
+}
