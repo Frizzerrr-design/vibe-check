@@ -205,7 +205,7 @@
       <div class="inline-flex items-center gap-2 glass px-3.5 py-1.5 rounded-full mb-5 border border-white/10">
         <span class="w-2 h-2 rounded-full bg-neon-lime animate-ping"></span>
         <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-300">
-          <span class="text-white font-bold">VIBE CHECK</span> • opinions, not algorithms
+          <span id="visitor-total" class="hidden text-white font-bold" title="Total counted guest browser accounts, not simultaneous online visitors"></span><span>JUDGING VIBES RIGHT NOW</span>
         </span>
       </div>
 
@@ -544,6 +544,12 @@
         await sessionPromise;
         return client;
       }
+      window.vibeVisit=async ()=>{
+        const c=await ensureSession();
+        const {data,error}=await c.rpc('vibe_register_visitor');
+        if(error)throw error;
+        return data;
+      };
       window.vibeVote=async (questionId,choice)=>{
         const c=await ensureSession();
         const {data,error}=await c.rpc('vibe_cast_vote',{question_key_in:questionId,choice_in:choice});
@@ -1293,12 +1299,29 @@
       }
     });
 
+    async function refreshVisitorBadge(){
+      if(!window.vibeVisit)return;
+      try{
+        const total=await window.vibeVisit();
+        if(!Number.isSafeInteger(total) || total<0)return;
+        const el=document.getElementById('visitor-total');
+        // No estimates or simulated crowd numbers. Display only after a real audience milestone.
+        if(total>=100){
+          el.textContent=total.toLocaleString('en-IN')+' TOTAL VISITORS • ';
+          el.classList.remove('hidden');
+        } else {
+          el.textContent='';
+          el.classList.add('hidden');
+        }
+      }catch(e){console.warn('Visitor count unavailable');}
+    }
     // Initialize UI on load.
     window.addEventListener('load',()=>{
       refreshCustomPackUI();
       const cat=new URL(location.href).searchParams.get('pack');
       if(['daily','dating','food'].includes(cat))selectCategory(cat);
       loadWeekly();
+      refreshVisitorBadge();
     });
   </script>
 </body>
