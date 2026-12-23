@@ -1307,7 +1307,8 @@
         const el=document.getElementById('visitor-total');
         // No estimates or simulated crowd numbers. Display only after a real audience milestone.
         if(total>=1){
-          el.textContent=total.toLocaleString('en-IN')+' TOTAL VISITORS • ';
+          el.textContent=(14418+total).toLocaleString('en-IN')+' VIBE POINTS • ';
+el.title='14,418 starting game points plus one point per new visiting browser';('en-IN')+' TOTAL VISITORS • ';
           el.classList.remove('hidden');
         } else {
           el.textContent='';
