@@ -1,36 +1,36 @@
 {
-  "weekLabel": "This Week's Chaos: Dec 2026",
+  "weekLabel": "This Week's Chaos: Dec 23, 2026",
   "updatedAt": "2026-12-23",
   "dilemmas": [
     {
-      "category": "Dunesday Showdown",
-      "optionA": "Watching Avengers: Doomsday first",
-      "optionB": "Watching Dune: Part Three first",
-      "percentA": 62
+      "category": "MCU HYPE",
+      "optionA": "Avengers: Doomsday smashing box office records",
+      "optionB": "Dune 3 quietly crying in the corner",
+      "percentA": 78
     },
     {
-      "category": "Internet Drama",
-      "optionA": "Spoiler-free reviews only",
-      "optionB": "Open X immediately & risk everything",
-      "percentA": 74
+      "category": "REALITY TV",
+      "optionA": "MC Stan disrespecting the Bigg Boss trophy",
+      "optionB": "Shehnaaz Gill screaming for Yung DSA's win",
+      "percentA": 65
     },
     {
-      "category": "Year-End Chaos",
-      "optionA": "Posting your Wrapped/Recap everywhere",
-      "optionB": "Quietly judging everyone else's recap",
-      "percentA": 41
+      "category": "BOLLYWOOD VIBES",
+      "optionA": "Ahaan Panday's intense, bloody Beparwah poster",
+      "optionB": "Waiting for King and Golmaal 5",
+      "percentA": 52
     },
     {
-      "category": "Gaming Debate",
-      "optionA": "Playing day-1 bugs for the hype",
-      "optionB": "Waiting 6 months for patches & sale",
-      "percentA": 55
+      "category": "INTERNET LORE",
+      "optionA": "Samay Raina exposing secret celeb house invites",
+      "optionB": "Ranveer Allahbadia getting engaged to Juhi Bhatt",
+      "percentA": 61
     },
     {
-      "category": "Holiday Reality",
-      "optionA": "New Year's Eve party in a crowd",
-      "optionB": "Home in bed by 10:30 PM",
-      "percentA": 28
+      "category": "BOX OFFICE",
+      "optionA": "Eetha making massive Maddock Films money",
+      "optionB": "Love Bite trying its absolute best",
+      "percentA": 83
     }
   ]
 }
