@@ -1306,7 +1306,7 @@
         if(!Number.isSafeInteger(total) || total<0)return;
         const el=document.getElementById('visitor-total');
         // No estimates or simulated crowd numbers. Display only after a real audience milestone.
-        if(total>=100){
+        if(total>=1){
           el.textContent=total.toLocaleString('en-IN')+' TOTAL VISITORS • ';
           el.classList.remove('hidden');
         } else {
